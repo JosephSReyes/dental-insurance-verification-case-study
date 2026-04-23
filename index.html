@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How We Automated Dental Insurance Verification — Joseph Reyes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #18181b;
+    --ink-mid: #52525b;
+    --ink-soft: #a1a1aa;
+    --bg: #ffffff;
+    --bg-off: #fafafa;
+    --bg-tint: #f4f4f5;
+    --rule: #e4e4e7;
+    --accent: #2563eb;
+    --accent-bg: #eff6ff;
+    --green: #15803d;
+    --green-bg: #f0fdf4;
+    --amber: #92400e;
+    --amber-bg: #fffbeb;
+    --serif: 'Instrument Serif', Georgia, serif;
+    --sans: 'Geist', system-ui, sans-serif;
+    --mono: 'Geist Mono', monospace;
+  }
+
+  html { font-size: 17px; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.7;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky;
+    top: 0;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule);
+    padding: 0.9rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+  }
+
+  .nav-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .nav-links { display: flex; gap: 1.25rem; }
+
+  .nav-links a {
+    font-size: 0.82rem;
+    font-weight: 400;
+    color: var(--ink-mid);
+    text-decoration: none;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ── HERO ── */
+  .hero {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 5rem 2rem 3.5rem;
+  }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 1.25rem;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: 2.75rem;
+    font-weight: 400;
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin-bottom: 1.4rem;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--ink-mid);
+  }
+
+  .lede {
+    font-size: 1.12rem;
+    font-weight: 300;
+    color: var(--ink-mid);
+    line-height: 1.65;
+    margin-bottom: 2rem;
+    max-width: 580px;
+  }
+
+  .meta {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    border-top: 1px solid var(--rule);
+    padding-top: 1.25rem;
+  }
+
+  .meta .dot { color: var(--rule); }
+
+  /* ── BODY ── */
+  .body {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 3rem 2rem 7rem;
+  }
+
+  /* section header */
+  .body h2 {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 3.75rem 0 1.25rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .body h3 {
+    font-family: var(--serif);
+    font-size: 1.45rem;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--ink);
+    margin: 2.25rem 0 0.65rem;
+    line-height: 1.3;
+  }
+
+  .body p { margin-bottom: 1.2rem; color: var(--ink); }
+
+  .body p.aside {
+    color: var(--ink-mid);
+    font-size: 0.94rem;
+  }
+
+  .body a { color: var(--accent); }
+
+  .body strong { font-weight: 500; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.82em;
+    background: var(--bg-tint);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  /* pull quote */
+  .pull {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.3rem;
+    line-height: 1.5;
+    color: var(--ink-mid);
+    border-left: 2px solid var(--rule);
+    padding: 0.25rem 0 0.25rem 1.5rem;
+    margin: 2.25rem 0;
+  }
+
+  /* callout boxes */
+  .box {
+    border-radius: 8px;
+    padding: 1.25rem 1.4rem;
+    margin: 1.75rem 0;
+    font-size: 0.93rem;
+    line-height: 1.65;
+  }
+
+  .box-label {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 0.5rem;
+  }
+
+  .box.neutral { background: var(--bg-tint); border: 1px solid var(--rule); color: var(--ink-mid); }
+  .box.neutral .box-label { color: var(--ink-soft); }
+
+  .box.insight { background: var(--accent-bg); border: 1px solid #bfdbfe; color: #1e3a8a; }
+  .box.insight .box-label { color: #3b82f6; }
+
+  .box.win { background: var(--green-bg); border: 1px solid #bbf7d0; color: #14532d; }
+  .box.win .box-label { color: var(--green); }
+
+  .box.caveat { background: var(--amber-bg); border: 1px solid #fde68a; color: var(--amber); }
+  .box.caveat .box-label { color: #d97706; }
+
+  /* diagram */
+  .diagram {
+    background: var(--bg-off);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 1.75rem 2rem;
+    margin: 1.75rem 0;
+    overflow-x: auto;
+  }
+
+  .diagram pre {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    line-height: 1.85;
+    color: var(--ink-mid);
+    white-space: pre;
+  }
+
+  /* stats */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 1.75rem 0;
+  }
+
+  .stat {
+    background: var(--bg);
+    padding: 1.25rem 1.4rem;
+  }
+
+  .stat-num {
+    font-family: var(--mono);
+    font-size: 1.9rem;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1;
+    margin-bottom: 0.4rem;
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+
+  /* tech chips */
+  .chips {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 1.25rem 0;
+  }
+
+  .chip {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--ink-mid);
+    background: var(--bg-tint);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 3px 9px;
+  }
+
+  /* repo links */
+  .repos {
+    display: flex;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+    margin: 1.75rem 0;
+  }
+
+  .repo {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border: 1px solid #bfdbfe;
+    border-radius: 5px;
+    padding: 0.4rem 0.9rem;
+    text-decoration: none;
+  }
+
+  .repo:hover { background: #dbeafe; }
+
+  /* footer CTA */
+  .cta {
+    margin-top: 4rem;
+    padding: 2rem 1.75rem;
+    background: var(--bg-tint);
+    border-radius: 10px;
+    border: 1px solid var(--rule);
+  }
+
+  .cta p {
+    font-size: 0.95rem;
+    color: var(--ink-mid);
+    margin-bottom: 0.75rem;
+  }
+
+  .cta p:last-child { margin-bottom: 0; }
+
+  .cta a { color: var(--accent); font-weight: 500; }
+
+  @media (max-width: 620px) {
+    h1 { font-size: 2rem; }
+    .hero { padding: 3rem 1.25rem 2.5rem; }
+    .body { padding: 2rem 1.25rem 5rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-name">Joseph Reyes</span>
+  <div class="nav-links">
+    <a href="https://github.com/JosephSReyes" target="_blank">GitHub</a>
+    <a href="https://linkedin.com/in/joseph-s-reyes" target="_blank">LinkedIn</a>
+    <a href="mailto:joseph.reyes.cs@gmail.com">joseph.reyes.cs@gmail.com</a>
+  </div>
+</nav>
+
+<article>
+<div class="hero">
+  <span class="tag">Case Study</span>
+  <h1>How we automated dental insurance verification <em>without driving everyone crazy</em></h1>
+  <p class="lede">We run a services company where human virtual assistants help dental offices answer insurance questions. A dental office texts us, a VA gets to work. This is the story of how we replaced that manual work with an AI system that runs 24/7 and actually handles the messy parts.</p>
+  <div class="meta">
+    <span>Joseph Reyes</span>
+    <span class="dot">|</span>
+    <span>April 2026</span>
+    <span class="dot">|</span>
+    <span>LangGraph &middot; pgvector &middot; vLLM &middot; Playwright &middot; FastAPI</span>
+  </div>
+</div>
+
+<div class="body">
+
+  <h2>The problem</h2>
+
+  <p>Every dental practice needs to verify a patient's insurance before their appointment. What's the deductible? What's covered? What percentage does the carrier pay for a crown versus a cleaning? Is this provider in-network?</p>
+
+  <p>To get those answers, someone at the office logs into the carrier's portal, navigates around, copies what they need, and fills out a form. Do that for every patient, every day, across dozens of different carriers that all have different portals, different layouts, and different quirks. It's tedious, error-prone, and it ties up staff that have better things to do.</p>
+
+  <p>Our VAs were doing this work by hand. The system we built automates it. A dental office sends us a verification request, and instead of a human navigating those portals, an AI system does it. It sits waiting 24/7 and can process requests any time.</p>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Carriers integrated (BCBS TX, Delta Dental, UnitedHealthcare)</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">7</div>
+      <div class="stat-label">Parallel agents mapping each verification</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">24/7</div>
+      <div class="stat-label">Available, no human in the loop until it's uncertain</div>
+    </div>
+  </div>
+
+  <h2>The architecture</h2>
+
+  <p>Three components, loosely connected through a shared Postgres + pgvector store:</p>
+
+  <div class="diagram">
+<pre>
+  Dental office texts a request
+           |
+           v
+  Portal Automation (Playwright / TypeScript)
+  -- logs in, navigates carrier portal
+  -- intercepts XHR responses (not DOM scraping)
+  -- handles 2FA, CAPTCHA escalation
+           |
+           v
+  Document Pipeline (Python / 6 stages)
+  -- PreParser: XML, JSON, PDF, HTML, images -> normalized format
+  -- Extractor, FieldNorm, ValueNorm, Chunker, Embedder
+  -- everything ends up in the same "language"
+           |
+           v
+  LLM Orchestration (LangGraph / Python + TypeScript)
+  -- supervisor fires 7 parallel mapper agents
+  -- each agent retrieves past corrections via RAG
+  -- confidence scoring routes low-confidence to human review
+  -- corrections get embedded back into the store
+           |
+           v
+  Completed verification form delivered to office
+</pre>
+  </div>
+
+  <div class="chips">
+    <span class="chip">LangGraph</span>
+    <span class="chip">Playwright</span>
+    <span class="chip">FastAPI</span>
+    <span class="chip">pgvector</span>
+    <span class="chip">Ollama (local embed)</span>
+    <span class="chip">vLLM</span>
+    <span class="chip">DeepSeek-OCR-3B</span>
+    <span class="chip">Label Studio</span>
+    <span class="chip">Docker</span>
+    <span class="chip">PostgreSQL</span>
+  </div>
+
+  <h2>What I'm most proud of</h2>
+
+  <h3>The data ingestion pipeline</h3>
+
+  <p>Getting the portal automations to extract data is one thing. What do you do with all of it once you have it?</p>
+
+  <p>Every carrier outputs data differently. Some return clean JSON. Some return XML. Some return HTML fragments. Some send PDFs. Some send scanned images of PDFs. And even if two carriers both returned JSON, the structure would be completely different.</p>
+
+  <p>The pipeline's job is to take all of that and convert it into a single normalized format. AI agents love to read JSON and Markdown. So that's what everything becomes. The 6-stage pipeline handles the conversion: PreParser to normalize format, Extractor to pull fields, FieldNormalizer and ValueNormalizer to clean and standardize, then Chunker and Embedder to get it into the vector store.</p>
+
+  <div class="box insight">
+    <span class="box-label">Why this matters</span>
+    Once data is in the normalized format, the LLM agents don't need to know or care where it came from. A benefit field from a Delta Dental XML response looks the same as one extracted from a scanned BCBS PDF. The agents can focus entirely on reading and mapping, not parsing.
+  </div>
+
+  <p>Each stage has one job and is deliberately scoped. The FieldNormalizer handles field name normalization (camelCase to snake_case, deduplication). It does not do semantic field mapping. The ValueNormalizer handles value normalization (dates to ISO 8601, currencies cleaned up, nulls standardized). It does not rename fields. When you need to re-embed after changing a chunking strategy, you rerun from the Chunker stage without touching anything upstream.</p>
+
+  <h2>What broke (and actually frustrated me)</h2>
+
+  <h3>The procedure code agent had opinions</h3>
+
+  <p>We run 7 agents in parallel to map different sections of the verification form. One of them is responsible for pulling all the procedure codes from the extracted data and building the procedure table we deliver to the client.</p>
+
+  <p>At some point, that agent started formatting the table wrong. Not consistently, not always, just enough to be a problem. The frustrating part of debugging LLM behavior is that telling an agent "do not do X" sometimes makes it do X more. There's no stack trace. There's no obvious breakpoint. You're essentially negotiating.</p>
+
+  <div class="box caveat">
+    <span class="box-label">The honest take on debugging agents</span>
+    This is genuinely one of the harder parts of building LLM systems. Deterministic bugs have clear causes. LLM misbehavior is probabilistic, context-sensitive, and can change with model updates. The fix isn't always in the prompt. Sometimes it's in the retrieval. Sometimes it's in how you structured the output schema.
+  </div>
+
+  <p>The saving grace is the feedback loop. When an agent's output is wrong, a staff member corrects it in the review queue. That correction gets embedded back into the store and becomes a few-shot example for the next similar query. The system recalibrates without a redeploy. It doesn't always prevent the same mistake from happening once more, but it stops the pattern from repeating.</p>
+
+  <h2>A word on AI agents in 2026</h2>
+
+  <p>Everyone is calling this the Year of AI Agents. Fully autonomous systems, 20 layers of access, agents spawning agents. I get the appeal. I also think it's oversold for a lot of real-world use cases.</p>
+
+  <div class="pull">"Which one do you want calculating your patient's out-of-pocket costs: math, or an LLM that generates a different answer every time?"</div>
+
+  <p>We calculate insurance out-of-pocket costs for patients all the time. That number needs to be right 100% of the time. Math is deterministic. LLM generation is not. So we use a deterministic calculator tool and give the agent just enough agency to know when and how to invoke it.</p>
+
+  <p>My actual belief: the best AI systems right now are hybrid. Deterministic where correctness is non-negotiable, non-deterministic where flexibility and language understanding are the actual value. An agent with a calculator tool beats a pure LLM for arithmetic every time. The hard part is knowing where to draw that line, which is a design decision, not a prompting problem.</p>
+
+  <div class="box win">
+    <span class="box-label">What this looks like in practice</span>
+    Portal navigation is non-deterministic: the agent decides how to handle unexpected UI states, bot detection, and edge cases it hasn't seen before. Field extraction is non-deterministic: the agent interprets messy carrier-specific language. Cost calculations are deterministic: a tool runs the math. HIPAA-sensitive data handling is deterministic: it follows explicit rules, it doesn't reason about them.
+  </div>
+
+  <h2>On HIPAA and keeping patient data local</h2>
+
+  <p>Patient data doesn't leave the network. That's not just a compliance checkbox, it's a design constraint that shaped several infrastructure decisions.</p>
+
+  <p>Embeddings are generated locally via Ollama. We're not sending patient names, DOBs, and insurance IDs to an external embedding API. For scanned EOB documents, we run DeepSeek-OCR-3B locally via vLLM inside Docker rather than sending PHI-containing PDFs to a cloud OCR vendor. Local inference is slower and costs more hardware, but it eliminates a whole class of BAA dependencies.</p>
+
+  <p class="aside">vLLM doesn't natively support DeepSeek-OCR's image processing pipeline, so the Docker build patches three specific files directly into the vLLM installation at build time rather than forking the entire repo. The base image stays clean and updatable. The tradeoff is that vLLM version upgrades need patch re-validation. Eyes open on that one.</p>
+
+  <h2>What I'd do differently</h2>
+
+  <p>The honest gaps:</p>
+
+  <p><strong>Test coverage is thin.</strong> The PreParser stage has tests. Most everything else doesn't. For a system handling real patient data, that's the debt I'd pay down first. The orchestration layer especially, since agent behavior changes with model updates and there's currently no automated way to catch regressions.</p>
+
+  <p><strong>The HITL queue is file-based.</strong> It works, but it doesn't scale cleanly and doesn't give you retry semantics at the task level. A proper message queue would decouple the portal automation and review layers correctly.</p>
+
+  <p><strong>No per-carrier regression benchmarks.</strong> Changes to scraper logic or mapper prompts currently require manual spot-checking. A benchmark suite of known-good extractions per carrier would make iteration faster and safer.</p>
+
+  <h2>The code</h2>
+
+  <div class="repos">
+    <a class="repo" href="https://github.com/JosephSReyes/dental-insurance-verifier" target="_blank">dental-insurance-verifier</a>
+    <a class="repo" href="https://github.com/JosephSReyes/insurance-verification-pipeline" target="_blank">insurance-verification-pipeline</a>
+    <a class="repo" href="https://github.com/JosephSReyes/eob-ocr-service" target="_blank">eob-ocr-service</a>
+  </div>
+
+  <div class="cta">
+    <p>I'm looking for a Senior AI Engineer role working on production LLM systems. If you're building something where this kind of experience is relevant, I'd like to talk.</p>
+    <p><a href="mailto:joseph.reyes.cs@gmail.com">joseph.reyes.cs@gmail.com</a> &nbsp;&middot;&nbsp; (417) 372-1952 &nbsp;&middot;&nbsp; <a href="https://linkedin.com/in/joseph-s-reyes" target="_blank">linkedin.com/in/joseph-s-reyes</a></p>
+  </div>
+
+</div>
+</article>
+
+</body>
+</html>
